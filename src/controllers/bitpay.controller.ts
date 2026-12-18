@@ -46,7 +46,7 @@ export default class BitPayController {
     try {
       if (_req.params.invoiceId) {
         const status = await BitPayService.resendInvoiceWebhook(
-          _req.params.invoiceId
+          String(_req.params.invoiceId)
         );
 
         if (status) {
@@ -117,7 +117,7 @@ export default class BitPayController {
       const notificationURL = _req.app.get('ngrokListenerUrl');
       if (_req.params.invoiceId) {
         const refund = await BitPayService.createRefund(
-          _req.params.invoiceId,
+          String(_req.params.invoiceId),
           100.0,
           notificationURL
         );

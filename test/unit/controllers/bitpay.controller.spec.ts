@@ -9,7 +9,8 @@ import {
   PayoutInterface,
   PayoutRecipientInterface
 } from 'bitpay-sdk/dist/Model';
-import { Refund } from 'bitpay-sdk/dist/Model/Invoice/Refund';
+import { Models } from 'bitpay-sdk';
+import Refund = Models.Refund;
 
 chai.use(sinonChai);
 

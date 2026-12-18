@@ -1,18 +1,17 @@
 import configuration from '../configuration';
 import logger from '../logger';
 import { IBitPayTokens } from '../interfaces';
-import { Client, Currency, Facade } from 'bitpay-sdk';
-import {
-  Payout,
-  PayoutInterface,
-  PayoutRecipient,
-  PayoutRecipientInterface,
-  PayoutRecipients
-} from 'bitpay-sdk/dist/Model';
-import { Buyer } from 'bitpay-sdk/dist/Model/Invoice/Buyer';
-import { Invoice } from 'bitpay-sdk/dist/Model/Invoice/Invoice';
-import { Refund } from 'bitpay-sdk/dist/Model/Invoice/Refund';
-import BitPayApiException from 'bitpay-sdk/dist/Exceptions/BitPayApiException';
+import { BitPayExceptions, Client, Currency, Facade, Models } from 'bitpay-sdk';
+
+import Buyer = Models.Buyer;
+import Invoice = Models.Invoice;
+import Payout = Models.Payout;
+import PayoutInterface = Models.PayoutInterface;
+import PayoutRecipient = Models.PayoutRecipient;
+import PayoutRecipientInterface = Models.PayoutRecipientInterface;
+import PayoutRecipients = Models.PayoutRecipients;
+import Refund = Models.Refund;
+import BitPayApiException = BitPayExceptions.Api;
 
 class BitPayServiceImpl {
   client: Client;
@@ -157,8 +156,12 @@ class BitPayServiceImpl {
    */
   public async resendInvoiceWebhook(invoiceId: string): Promise<boolean> {
     try {
+      const invoice = await this.client.getInvoice(invoiceId);
       const invoiceWebhookResend =
-        await this.client.requestInvoiceWebhookToBeResent(invoiceId);
+        await this.client.requestInvoiceWebhookToBeResent(
+          invoiceId,
+          invoice.token ?? ''
+        );
       return invoiceWebhookResend;
     } catch (err: unknown) {
       if (err instanceof BitPayApiException) {
