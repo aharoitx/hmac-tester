@@ -8,7 +8,8 @@ import {
   PayoutInterface,
   PayoutRecipientInterface
 } from 'bitpay-sdk/dist/Model';
-import { Refund } from 'bitpay-sdk/dist/Model/Invoice/Refund';
+import { Models } from 'bitpay-sdk';
+import Refund = Models.Refund;
 
 chai.use(sinonChai);
 
@@ -80,12 +81,19 @@ describe('BitpayService', () => {
   });
 
   describe('resendInvoiceWebhook', () => {
+    beforeEach(() => {
+      Sinon.stub(BitPayService.client, 'getInvoice').resolves({
+        token: 'invoice-token'
+      } as InvoiceInterface);
+    });
+
     it('should return true', async () => {
-      Sinon.stub(
+      const resend = Sinon.stub(
         BitPayService.client,
         'requestInvoiceWebhookToBeResent'
       ).resolves(true);
       expect(await BitPayService.resendInvoiceWebhook('someId')).to.eql(true);
+      expect(resend.calledOnceWith('someId', 'invoice-token')).to.equal(true);
     });
 
     it('should return false', async () => {
