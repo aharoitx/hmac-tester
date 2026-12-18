@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import configuration from '../configuration';
 import logger from '../logger';
 import { IBitPayTokens } from '../interfaces';
@@ -13,7 +14,7 @@ import PayoutRecipients = Models.PayoutRecipients;
 import Refund = Models.Refund;
 import BitPayApiException = BitPayExceptions.Api;
 
-class BitPayServiceImpl {
+export class BitPayServiceImpl {
   client: Client;
 
   /**
@@ -23,7 +24,25 @@ class BitPayServiceImpl {
    * is instantiated.
    */
   constructor() {
+    BitPayServiceImpl.assertTestEnvironment(configuration.bitpay.configFile);
     this.client = Client.createClientByConfig(configuration.bitpay.configFile);
+  }
+
+  /**
+   * This tool creates invoices, refunds and payouts. It must never run with
+   * production credentials.
+   *
+   * @param configFile Path to the BitPay configuration file
+   */
+  static assertTestEnvironment(configFile: string): void {
+    const config = JSON.parse(fs.readFileSync(configFile, 'utf8'));
+    const environment = config?.BitPayConfiguration?.Environment;
+
+    if (environment !== 'Test') {
+      throw new Error(
+        'hmac-tester only runs with the BitPay Test environment. Check Environment in the configuration file.'
+      );
+    }
   }
 
   /**

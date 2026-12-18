@@ -54,7 +54,6 @@ export default class WebhookValidatorController {
 
       const result: IBitPayWebhookValidationResponse = {
         event: req.body.event?.name,
-        token: token,
         body: body,
         validation: validation
       };

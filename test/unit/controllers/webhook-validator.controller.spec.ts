@@ -123,8 +123,6 @@ describe('WebhookValidatorController', () => {
       res.status = Sinon.stub().returns(res);
 
       const validationResult = {
-        calculated: 'calculatedValue',
-        header: 'signature',
         validated: true
       };
 
@@ -135,13 +133,15 @@ describe('WebhookValidatorController', () => {
 
       const result: IBitPayWebhookValidationResponse = {
         event: req.body.event?.name,
-        token: 'test',
         body: JSON.stringify(req.body),
         validation: validationResult
       };
 
       await controller.validate(req as Request, res as Response);
       expect(res.json).to.have.been.calledWith(result);
+      expect(
+        JSON.stringify((res.json as Sinon.SinonStub).firstCall.args[0])
+      ).to.not.contain('"token"');
     });
   });
 });

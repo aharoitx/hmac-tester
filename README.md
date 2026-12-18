@@ -9,6 +9,11 @@ to create a temporary public tunnel to your local application.
 > NOTE: Do not run this on a public server. It creates resources, albeit in the
 > test environment and this application does not have any authentication. It is
 > intended for testing ONLY.
+>
+> The app only starts with the BitPay Test environment. The `/bitpay/*`
+> endpoints only accept requests from this machine, not through the Ngrok
+> tunnel. The webhook validator never returns or logs your tokens or the
+> calculated signature, only the validation result.
 
 ## To-do
 
@@ -58,11 +63,8 @@ Review the console for webhook validations, which should have output like this:
 ```javascript
 {
   event: 'invoice_completed',
-  token: '*****REDACTED*****',
-  body: '{"data":{"id":"LXXgiWHZuKbt9yurP5RpMQ","url":"https://test.bitpay.com/invoice?id=LXXgiWHZuKbt9yurP5RpMQ","status":"complete","price":100,"currency":"USD","invoiceTime":1720196480461,"expirationTime":1720197380461,"currentTime":1720196481431,"exceptionStatus":false,"buyerFields":{"buyerName":"Test","buyerAddress1":"168 General Grove","buyerCity":"Port Horizon","buyerState":"New Port","buyerZip":"KY7 1TH","buyerCountry":"AD","buyerPhone":"+990123456789","buyerNotify":true,"buyerEmail":"test@email.com"},"paymentSubtotals":{"BTC":176951,"BCH":31036600,"ETH":33503000000000000,"GUSD":10000,"PAX":100000000000000000000,"BUSD":100000000000000000000,"USDC":100000000,"XRP":235806580,"DOGE":96127965500,"LTC":163025800,"MATIC":216309756000000000000,"USDC_m":100000000,"USDT":100000000,"USDT_m":100000000,"PYUSD":100000000,"USDCn_m":100000000},"paymentTotals":{"BTC":180506,"BCH":31036600,"ETH":33503000000000000,"GUSD":10000,"PAX":100000000000000000000,"BUSD":100000000000000000000,"USDC":100000000,"XRP":235806580,"DOGE":96127965500,"LTC":163025800,"MATIC":216309756000000000000,"USDC_m":100000000,"USDT":100000000,"USDT_m":100000000,"PYUSD":100000000,"USDCn_m":100000000},"exchangeRates":{},"amountPaid":180506,"transactionCurrency":"BTC"},"event":{"name":"invoice_completed","code":1006,"timestamp":1720196481452}}',
+  body: '{"data":{"id":"LXXgiWHZuKbt9yurP5RpMQ","status":"complete", ...},"event":{"name":"invoice_completed","code":1006,"timestamp":1720196481452}}',
   validation: {
-    header: '+ZCdX1NZOe+EGpKLVIiWhg//S0vsrHYoNjtMAFpVoB8=',
-    calculated: '+ZCdX1NZOe+EGpKLVIiWhg//S0vsrHYoNjtMAFpVoB8=',
     validated: true
   }
 }
