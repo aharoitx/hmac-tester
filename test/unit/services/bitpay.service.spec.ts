@@ -2,6 +2,10 @@ import chai, { expect } from 'chai';
 import Sinon from 'sinon';
 import sinonChai from 'sinon-chai';
 import { BitPayService } from '../../../src/services';
+import { BitPayServiceImpl } from '../../../src/services/bitpay.service';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import {
   Invoice,
   InvoiceInterface,
@@ -159,5 +163,29 @@ describe('BitpayService', () => {
         await BitPayService.inviteRecipient('test@test.com', 'http://test.com')
       ).to.eql(data);
     });
+  });
+});
+
+describe('BitPayServiceImpl.assertTestEnvironment', () => {
+  function writeConfig(environment: string): string {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hmac-tester-'));
+    const file = path.join(dir, 'config.json');
+    fs.writeFileSync(
+      file,
+      JSON.stringify({ BitPayConfiguration: { Environment: environment } })
+    );
+    return file;
+  }
+
+  it('should accept the Test environment', () => {
+    expect(() =>
+      BitPayServiceImpl.assertTestEnvironment(writeConfig('Test'))
+    ).to.not.throw();
+  });
+
+  it('should refuse the Prod environment', () => {
+    expect(() =>
+      BitPayServiceImpl.assertTestEnvironment(writeConfig('Prod'))
+    ).to.throw('hmac-tester only runs with the BitPay Test environment');
   });
 });

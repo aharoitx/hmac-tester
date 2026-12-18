@@ -18,8 +18,6 @@ describe('WebhookValidatorService', () => {
         '0KkGd2YCcbkhX15N8QF1moe/E6SG+EjHf6B8BE1uzr0='
       )
     ).to.eql({
-      calculated: '0KkGd2YCcbkhX15N8QF1moe/E6SG+EjHf6B8BE1uzr0=',
-      header: '0KkGd2YCcbkhX15N8QF1moe/E6SG+EjHf6B8BE1uzr0=',
       validated: true
     });
   });
@@ -32,9 +30,18 @@ describe('WebhookValidatorService', () => {
         '0KkGd2YCcbkhX15N8QF1moe/E6SG+EjHf6B8BE1uzr0=XXX'
       )
     ).to.eql({
-      calculated: '0KkGd2YCcbkhX15N8QF1moe/E6SG+EjHf6B8BE1uzr0=',
-      header: '0KkGd2YCcbkhX15N8QF1moe/E6SG+EjHf6B8BE1uzr0=XXX',
       validated: false
     });
+  });
+
+  it('should not return the calculated signature', async () => {
+    const result = await WebhookValidatorService.validateWebhook(
+      'test',
+      JSON.stringify({ id: 'attacker payload' }),
+      'bogus'
+    );
+
+    expect(result).to.eql({ validated: false });
+    expect(JSON.stringify(result)).to.not.contain('calculated');
   });
 });

@@ -22,10 +22,15 @@ class WebhookValidatorServiceImpl {
       hmac.update(body);
       const calculated = hmac.digest('base64');
 
+      const expected = Buffer.from(calculated);
+      const received = Buffer.from(header);
+
+      // Only the result goes back to the caller. The calculated signature is
+      // never returned, so this endpoint cannot be used to sign other payloads.
       const result: IBitPayWebhookValidationResult = {
-        header: header,
-        calculated: calculated,
-        validated: header === calculated
+        validated:
+          expected.length === received.length &&
+          crypto.timingSafeEqual(expected, received)
       };
 
       return result;
